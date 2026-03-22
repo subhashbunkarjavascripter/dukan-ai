@@ -1,3 +1,4 @@
+const { app } = require("electron");
 const Database = require("better-sqlite3");
 const path = require("path");
 const fs = require("fs");
@@ -6,12 +7,13 @@ const bcrypt = require("bcrypt");
 // ----------------------
 // DB path setup
 // ----------------------
-const dbPath = path.join(__dirname, "../../data/billing.db");
+const userDataPath = app.getPath("userData");
+const dbPath = path.join(userDataPath, "billing.db");
 
 // ensure data folder exists
-if (!fs.existsSync(path.dirname(dbPath))) {
-  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-}
+// if (!fs.existsSync(path.dirname(dbPath))) {
+//   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+// }
 
 // connect to DB
 const db = new Database(dbPath);
