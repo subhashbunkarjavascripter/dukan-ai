@@ -1,6 +1,13 @@
 const { app, BrowserWindow } = require("electron");
 const path = require("path");
 
+// Backend connect karne ke liye
+try {
+  require("../backend/ipcHandlers");
+} catch (err) {
+  console.error("Backend load error:", err);
+}
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1200,
@@ -13,26 +20,41 @@ function createWindow() {
     }
   });
 
+  // Menu bar ko hide karein
   win.setMenu(null);
 
-  // ✅ Is logic se path kabhi galat nahi hoga
+  // Check karein ki app build ho chuki hai ya development mein hai
   const isPackaged = app.isPackaged;
   
-  // Build mode mein path 'app.asar' ke hisab se hota hai
-  const indexPath = isPackaged
-    ? path.join(__dirname, "..", "frontend", "dist", "index.html")
-    : path.join(__dirname, "..", "frontend", "dist", "index.html");
+  // File ka path hamesha same rahega electron-builder ke structure ke hisab se
+  const indexPath = path.join(__dirname, "..", "frontend", "dist", "index.html");
 
-  // Forcefully console band karein agar build hai to
   if (isPackaged) {
-    win.loadFile(indexPath).catch(err => console.error(err));
+    // Build Mode: File load karein aur console ko sakhti se band rakhein
+    win.loadFile(indexPath).catch(err => {
+      console.error("Path error:", err);
+    });
+
     win.webContents.on('devtools-opened', () => {
       win.webContents.closeDevTools();
     });
   } else {
+    // Development Mode
     win.loadURL("http://localhost:5173");
     win.webContents.openDevTools();
   }
 }
 
 app.whenReady().then(createWindow);
+
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") {
+    app.quit();
+  }
+});
+
+app.on("activate", () => {
+  if (BrowserWindow.getAllWindows().length === 0) {
+    createWindow();
+  }
+});
