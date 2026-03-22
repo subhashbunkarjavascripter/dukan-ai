@@ -5,7 +5,6 @@ on:
     branches: [ master ]
   workflow_dispatch: 
 
-
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
@@ -20,8 +19,15 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20 
+          node-version: 20
           cache: 'npm'
+
+      # ✅ YE HAI NAYA STEP: Purane build folder ko saaf karne ke liye
+      - name: Clean Previous Builds
+        run: |
+          if (Test-Path dist) { Remove-Item -Recurse -Force dist }
+          if (Test-Path frontend/dist) { Remove-Item -Recurse -Force frontend/dist }
+        shell: pwsh
 
       - name: Install Root Dependencies
         run: npm install
