@@ -13,7 +13,6 @@ function createWindow() {
     width: 1200,
     height: 800,
     title: "Hyntex Easy Bill",
-    // Icon path setup
     icon: path.join(__dirname, "..", "assets", "icon.ico"),
     webPreferences: {
       nodeIntegration: false,
