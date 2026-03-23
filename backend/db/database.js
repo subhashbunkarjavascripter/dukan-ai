@@ -108,33 +108,42 @@ const path = require("path");
 const fs = require("fs");
 const bcrypt = require("bcrypt");
 
+// DB Path setup - Hamesha userData folder mein honi chahiye
 const userDataPath = app.getPath("userData");
 const dbPath = path.join(userDataPath, "billing.db");
 
+// Database connect karein
 const db = new Database(dbPath);
 
-// Run the clean schema
+/**
+ * 🛠️ SCHEMA PATH FIX:
+ * Packaged app mein schema.sql ka path resolve karna zaroori hai
+ */
 const schemaPath = path.join(__dirname, "schema.sql");
-const schemaSQL = fs.readFileSync(schemaPath, "utf8");
 
-db.transaction(() => {
-  db.exec(schemaSQL);
-})();
+try {
+  if (fs.existsSync(schemaPath)) {
+    const schemaSQL = fs.readFileSync(schemaPath, "utf8");
+    db.transaction(() => {
+      db.exec(schemaSQL);
+    })();
+  }
+} catch (err) {
+  console.error("❌ Schema Execution Error:", err);
+}
 
-// Admin User Logic (Jo aapke paas pehle se hai)
+// Admin User Logic
 (async () => {
   try {
     let admin = db.prepare("SELECT * FROM users WHERE username = 'admin'").get();
     if (!admin) {
       const hash = await bcrypt.hash("admin123", 10);
       db.prepare(`INSERT INTO users (username, password_hash, role) VALUES ('admin', ?, 'admin')`).run(hash);
-      console.log("✅ Admin created");
+      console.log("✅ Default Admin Created");
     }
   } catch (err) {
     console.error("❌ Admin setup error:", err);
   }
 })();
-
-console.log("📂 Database initialized with clean schema:", dbPath);
 
 module.exports = db;

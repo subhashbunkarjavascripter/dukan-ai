@@ -10,31 +10,35 @@
     "postinstall": "electron-builder install-app-deps"
   },
   "build": {
-    "appId": "com.hyntex.easybill",
-    "productName": "Hyntex Easy Bill",
-    "asar": true,
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "package.json",
-      "electron/**/*",
-      "backend/**/*",
-      "frontend/dist/**/*",
-      "assets/**/*"
-    ],
-    "win": {
-      "target": "nsis",
-      "icon": "assets/icon.ico"
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": true,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "runAfterFinish": true
-    }
+  "appId": "com.hyntex.easybill",
+  "productName": "Hyntex Easy Bill",
+  "asar": true,
+  "asarUnpack": [
+    "**/node_modules/better-sqlite3/**/*",
+    "**/node_modules/bcrypt/**/*"
+  ],
+  "directories": {
+    "output": "dist"
   },
+  "files": [
+    "package.json",
+    "electron/**/*",
+    "backend/**/*",
+    "frontend/dist/**/*",
+    "assets/**/*"
+  ],
+  "win": {
+    "target": "nsis",
+    "icon": "assets/icon.ico"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": true,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "runAfterFinish": true
+  }
+},
   "keywords": [],
   "author": "Hyntex Technologies",
   "license": "ISC",
