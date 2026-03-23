@@ -12,17 +12,17 @@
   "build": {
     "appId": "com.hyntex.easybill",
     "productName": "Hyntex Easy Bill",
+    "asar": true,
     "directories": {
       "output": "dist"
     },
     "files": [
+      "package.json",
       "electron/**/*",
       "backend/**/*",
       "frontend/dist/**/*",
-      "assets/**/*",
-      "package.json"
+      "assets/**/*"
     ],
-    "asar": true,
     "win": {
       "target": "nsis",
       "icon": "assets/icon.ico"
