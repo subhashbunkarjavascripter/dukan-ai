@@ -2,7 +2,6 @@ const { app, BrowserWindow, ipcMain } = require("electron");
 const path = require("path");
 const fs = require("fs");
 
-// Check karein ki app build ho chuki hai ya development mein hai
 const isPackaged = app.isPackaged;
 
 function createWindow() {
@@ -13,40 +12,40 @@ function createWindow() {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      // Preload hamesha main.js ke bagal mein hota hai
-      preload: path.join(__dirname, "preload.js") 
+      // Preload path fix
+      preload: path.join(__dirname, "preload.js")
     }
   });
 
-  // Menu bar ko hide karein
   win.setMenu(null);
 
   /**
-   * 🛠️ PATH LOGIC FIX:
-   * Production (Packaged) mein 'electron', 'backend' aur 'frontend' folders 
-   * resources/app.asar ke andar ek hi level par hote hain.
+   * 🛠️ PRODUCTION PATH LOGIC
+   * Packaged app mein structure resources/app.asar/ hota hai
    */
-  const indexPath = isPackaged 
-    ? path.join(__dirname, "..", "frontend", "dist", "index.html") 
-    : path.join(__dirname, "..", "frontend", "dist", "index.html");
-
-  // Agar packaged mode mein upar wala path fail ho, toh fallback logic:
-  const finalIndexPath = fs.existsSync(indexPath) 
-    ? indexPath 
-    : path.join(process.resourcesPath, "app", "frontend", "dist", "index.html");
+  let indexPath;
+  if (isPackaged) {
+    // ASAR ke andar ka rasta
+    indexPath = path.join(__dirname, "..", "frontend", "dist", "index.html");
+  } else {
+    // Dev mode rasta
+    indexPath = path.join(__dirname, "..", "frontend", "dist", "index.html");
+  }
 
   if (isPackaged) {
-    // Build Mode: File load karein
-    win.loadFile(finalIndexPath).catch(err => {
-      console.error("Path error index.html:", err);
+    // Check if path exists, else use absolute resources path
+    if (!fs.existsSync(indexPath)) {
+      indexPath = path.join(process.resourcesPath, "app.asar", "frontend", "dist", "index.html");
+    }
+
+    win.loadFile(indexPath).catch(err => {
+      console.error("Index Load Error:", err);
     });
 
-    // Production mein DevTools ko auto-close rakhein
     win.webContents.on('devtools-opened', () => {
       win.webContents.closeDevTools();
     });
   } else {
-    // Development Mode: Vite server se connect karein
     win.loadURL("http://localhost:5173");
     win.webContents.openDevTools();
   }
@@ -54,33 +53,32 @@ function createWindow() {
 
 app.whenReady().then(() => {
   /**
-   * 🛠️ IPC HANDLERS PATH FIX:
-   * Production mein 'backend' folder electron folder ke bahar (same level) hota hai.
+   * 🛠️ IPC HANDLERS PATH LOGIC
    */
-  const handlerPath = path.join(__dirname, "..", "backend", "ipcHandlers.js");
+  let handlerPath = path.join(__dirname, "..", "backend", "ipcHandlers.js");
+  
+  if (isPackaged && !fs.existsSync(handlerPath)) {
+    handlerPath = path.join(process.resourcesPath, "app.asar", "backend", "ipcHandlers.js");
+  }
 
   if (fs.existsSync(handlerPath)) {
     try {
       require(handlerPath);
-      console.log("✅ IPC Handlers Loaded Successfully");
+      console.log("✅ IPC Handlers Loaded");
     } catch (err) {
-      console.error("Error loading ipcHandlers file:", err);
+      console.error("IPC Load Error:", err);
     }
   } else {
-    console.error("Critical Error: ipcHandlers.js NOT found at", handlerPath);
+    console.error("Critical: ipcHandlers.js not found at", handlerPath);
   }
   
   createWindow();
 });
 
 app.on("window-all-closed", () => {
-  if (process.platform !== "darwin") {
-    app.quit();
-  }
+  if (process.platform !== "darwin") app.quit();
 });
 
 app.on("activate", () => {
-  if (BrowserWindow.getAllWindows().length === 0) {
-    createWindow();
-  }
+  if (BrowserWindow.getAllWindows().length === 0) createWindow();
 });
