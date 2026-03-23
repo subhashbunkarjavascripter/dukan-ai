@@ -7,6 +7,37 @@ const ExcelJS = require("exceljs");
 const bcrypt = require("bcrypt");
 const validator = require("validator");
 const PDFDocument = require("pdfkit");
+const { machineIdSync } = require('node-machine-id');
+const { verifyLicenseKey } = require('./utils/license');
+
+
+ipcMain.handle('get-hwid', async () => {
+    try {
+        // machineIdSync(true) Windows par hardware UUID nikalta hai jo sabse best hai
+        const id = machineIdSync(true); 
+        return id;
+    } catch (error) {
+        console.error("HWID Generation Error:", error);
+        return "HARDWARE-ID-ERROR";
+    }
+});
+
+ipcMain.handle('activate-software', async (event, key) => {
+    try {
+        const hwid = machineIdSync(true);
+        const isValid = verifyLicenseKey(hwid, key);
+
+        if (isValid) {
+            // Clean Update Query
+            db.prepare(`UPDATE settings SET is_activated = 1, license_key = ? WHERE id = 1`).run(key);
+            return { success: true };
+        } else {
+            return { success: false, message: "Invalid Activation Key!" };
+        }
+    } catch (error) {
+        return { success: false, message: error.message };
+    }
+});
 
 /* ================= LOGIN ================= */
 ipcMain.handle("login", async (e, { username, password }) => {
@@ -265,7 +296,16 @@ ipcMain.handle("export-pdf",()=>{
 ipcMain.handle("customer-sales",()=>db.prepare("SELECT customer_name, SUM(total) as total FROM invoices WHERE is_deleted=0 GROUP BY customer_name").all());
 
 /* ================= SETTINGS ================= */
-ipcMain.handle("get-settings",()=>db.prepare("SELECT * FROM settings WHERE id=1").get());
+// ipcMain.handle("get-settings",()=>db.prepare("SELECT * FROM settings WHERE id=1").get());
+ipcMain.handle('get-settings', async () => {
+    try {
+        const row = db.prepare("SELECT * FROM settings WHERE id = 1").get();
+        return row || { is_activated: 0 };
+    } catch (err) {
+        console.error("Get Settings Error:", err);
+        return { is_activated: 0 };
+    }
+});
 ipcMain.handle("save-settings", (e, data) => {
   db.prepare(`
     INSERT INTO settings (id, company_name, address, mobile, gst_number, gst_enabled, logo)

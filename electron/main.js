@@ -1,12 +1,13 @@
-const { app, BrowserWindow } = require("electron");
+const { app, BrowserWindow, ipcMain } = require("electron");
 const path = require("path");
+const fs = require("fs");
 
 // Backend connect karne ke liye
-try {
-  require("../backend/ipcHandlers");
-} catch (err) {
-  console.error("Backend load error:", err);
-}
+// try {
+//   require("../backend/ipcHandlers");
+// } catch (err) {
+//   console.error("Backend load error:", err);
+// }
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -45,7 +46,22 @@ function createWindow() {
   }
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+  // ✅ Handlers ko yahan require karna sabse safe hai
+  const handlerPath = path.join(__dirname, "..", "backend", "ipcHandlers.js");
+
+  if (fs.existsSync(handlerPath)) {
+    try {
+      require(handlerPath);
+      console.log("✅ IPC Handlers Loaded from:", handlerPath);
+    } catch (err) {
+      console.error("Error loading ipcHandlers file:", err);
+    }
+  } else {
+    console.error("Critical Error: ipcHandlers.js NOT found at", handlerPath);
+  }
+  createWindow();
+});
 
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") {

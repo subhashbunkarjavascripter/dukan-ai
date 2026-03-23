@@ -2,6 +2,8 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("api", {
+  getHwid: () => ipcRenderer.invoke('get-hwid'),
+  activateSoftware: (key) => ipcRenderer.invoke('activate-software', key),
   // Users
   login: (data) => ipcRenderer.invoke("login", data),
   createStaff: (data) => ipcRenderer.invoke("create-staff", data),

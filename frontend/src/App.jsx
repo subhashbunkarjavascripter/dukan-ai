@@ -13,11 +13,14 @@ import Users from "./pages/Users";
 import Login from "./pages/Login";
 import InvoicePreview from "./pages/InvoicePreview";
 import InvoicesPage from "./pages/InvoicesPage";
+import Activation from "./pages/Activation";
 
 
 
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import CustomerDetail from "./pages/CustomerDetail";
+import { useState } from "react";
+import { useEffect } from "react";
 
 /* 🔐 Protected Route Wrapper */
 const ProtectedRoute = ({ children, role }) => {
@@ -37,6 +40,21 @@ const ProtectedRoute = ({ children, role }) => {
 
 const AppRoutes = () => {
   const { user } = useAuth();
+  const [isActivated, setIsActivated] = useState(null); 
+
+  useEffect(() => {
+    // Backend se check karo ki kya software activated hai
+    window.api.getSettings().then(res => {
+      if(res && res.is_activated) setIsActivated(true);
+      else setIsActivated(false);
+    });
+  }, []);
+
+  if (isActivated === null) return <div>Loading...</div>;
+
+  if (!isActivated) {
+    return <Activation onActivated={() => setIsActivated(true)} />;
+  }
 
   return (
     
