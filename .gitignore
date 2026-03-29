@@ -1,2 +1,6 @@
 node_modules
 billing.db
+.env
+node_modules
+dist
+billing.db

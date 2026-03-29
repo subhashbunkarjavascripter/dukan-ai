@@ -8,6 +8,8 @@ import {
   Clock,
   Trash2
 } from "lucide-react";
+import AIChat from "../components/AIChat";
+
 
 const Dashboard = () => {
   const [data, setData] = useState(null);
@@ -24,12 +26,7 @@ const Dashboard = () => {
     loadDashboard();
   }, []);
 
-//   useEffect(() => {
-//   if (data) {
-//     console.log("🔥 FULL DASHBOARD DATA:", data);
-//     console.log("🔥 RECENT INVOICES:", data.recentInvoices);
-//   }
-// }, [data]);
+
 
 
 
@@ -76,6 +73,18 @@ const handleUndo = async () => {
           <div>Sales: ₹ {Number(data.todaySales).toFixed(2)}</div>
         </div>
       </div>
+
+      {/* ================= AI ASSISTANT ================= */}
+<div className="bg-white shadow rounded-xl p-4">
+  <h2 className="text-lg font-semibold mb-3">🤖 Hyntex AI Assistant</h2>
+
+  <p className="text-sm text-gray-500 mb-3">
+    Ask anything about your business insights, sales, or products
+  </p>
+
+  <AIChat />
+</div>
+
 
       {/* ================= RECENT ================= */}
      <div className="bg-white shadow rounded-xl p-4">

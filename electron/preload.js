@@ -2,6 +2,12 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("api", {
+
+  // ✅ AI
+  askAI: (message) => ipcRenderer.invoke("ai:chat", message),
+
+
+
   getHwid: () => ipcRenderer.invoke('get-hwid'),
   activateSoftware: (key) => ipcRenderer.invoke('activate-software', key),
   // Users

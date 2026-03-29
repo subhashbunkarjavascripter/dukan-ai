@@ -9,7 +9,20 @@ const validator = require("validator");
 const PDFDocument = require("pdfkit");
 const { machineIdSync } = require('node-machine-id');
 const { verifyLicenseKey } = require('./utils/license');
+const { getBusinessInsights } = require("./ai/aiService.js");
 
+
+
+
+ipcMain.handle("ai:chat", async (event, message) => {
+  try {
+    const reply = await getBusinessInsights(message);
+    return reply;
+  } catch (err) {
+    console.error(err);
+    return "AI Error";
+  }
+});
 
 ipcMain.handle('get-hwid', async () => {
     try {
